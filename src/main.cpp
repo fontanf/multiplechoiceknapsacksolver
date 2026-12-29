@@ -67,6 +67,10 @@ Output run(
         Parameters parameters;
         read_args(parameters, vm);
         return dynamic_programming_bellman_array_all(instance, parameters);
+    } else if (algorithm == "dynamic-programming-bellman-array-rec") {
+        Parameters parameters;
+        read_args(parameters, vm);
+        return dynamic_programming_bellman_array_rec(instance, parameters);
 
     } else {
         throw std::invalid_argument(

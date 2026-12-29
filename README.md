@@ -11,6 +11,7 @@ A solver for the multiple-choice knapsack problems:
   * Bellman
     * Array (only optimal value) `-a dynamic-programming-bellman-array`
     * Array (all) `-a dynamic-programming-bellman-array-all`
+    * Array (recursive scheme) `-a dynamic-programming-bellman-array-rec`
 
 ## Usage
 
