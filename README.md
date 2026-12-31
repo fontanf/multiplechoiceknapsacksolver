@@ -12,6 +12,7 @@ A solver for the multiple-choice knapsack problems:
     * Array (only optimal value) `-a dynamic-programming-bellman-array`
     * Array (all) `-a dynamic-programming-bellman-array-all`
     * Array (recursive scheme) `-a dynamic-programming-bellman-array-rec`
+  * Primal-dual (minimal algorithm of Pisinger (1995): expanding core and dynamic programming with bounds from the linear relaxation) `-a dynamic-programming-primal-dual`
 
 ## Usage
 
