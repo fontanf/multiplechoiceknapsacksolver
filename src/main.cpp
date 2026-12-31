@@ -3,6 +3,7 @@
 #include "multiplechoiceknapsacksolver/algorithms/milp.hpp"
 #include "multiplechoiceknapsacksolver/algorithms/dyer_zemel.hpp"
 #include "multiplechoiceknapsacksolver/algorithms/dynamic_programming_bellman.hpp"
+#include "multiplechoiceknapsacksolver/algorithms/dynamic_programming_primal_dual.hpp"
 
 #include <boost/program_options.hpp>
 
@@ -71,6 +72,11 @@ Output run(
         Parameters parameters;
         read_args(parameters, vm);
         return dynamic_programming_bellman_array_rec(instance, parameters);
+
+    } else if (algorithm == "dynamic-programming-primal-dual") {
+        Parameters parameters;
+        read_args(parameters, vm);
+        return dynamic_programming_primal_dual(instance, parameters);
 
     } else {
         throw std::invalid_argument(

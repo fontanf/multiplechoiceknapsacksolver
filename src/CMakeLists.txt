@@ -20,6 +20,7 @@ if(MULTIPLECHOICEKNAPSACKSOLVER_BUILD_MAIN)
         MultipleChoiceKnapsackSolver_milp
         MultipleChoiceKnapsackSolver_dyer_zemel
         MultipleChoiceKnapsackSolver_dynamic_programming_bellman
+        MultipleChoiceKnapsackSolver_dynamic_programming_primal_dual
         Boost::program_options)
     set_target_properties(MultipleChoiceKnapsackSolver_main PROPERTIES OUTPUT_NAME "multiplechoiceknapsacksolver")
     install(TARGETS MultipleChoiceKnapsackSolver_main)
