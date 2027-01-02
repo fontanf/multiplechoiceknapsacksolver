@@ -212,3 +212,58 @@ TEST(MultipleChoiceKnapsackDynamicProgrammingPrimalDual, LargeProfits)
         check_output(instance, dynamic_programming_primal_dual(instance), dp_output.value);
     }
 }
+
+TEST(MultipleChoiceKnapsackDynamicProgrammingPrimalDual, MaximumNumberOfStates)
+{
+    // With a maximum number of states, the algorithm may stop before proving
+    // the optimality of its solution: its solution must remain feasible and
+    // its bound valid. Without reaching it, the solution must be optimal.
+    std::mt19937_64 generator(0);
+    std::uniform_int_distribution<GroupId> number_of_groups_distribution(1, 30);
+    std::uniform_int_distribution<ItemId> number_of_items_distribution(1, 10);
+    std::uniform_int_distribution<Weight> weight_distribution(1, 100);
+    std::uniform_int_distribution<Profit> noise_distribution(-10, 10);
+    Counter number_of_reached = 0;
+    for (int instance_pos = 0; instance_pos < 300; ++instance_pos) {
+        InstanceBuilder instance_builder;
+        GroupId number_of_groups = number_of_groups_distribution(generator);
+        Weight weight_sum = 0;
+        for (GroupId group_id = 0; group_id < number_of_groups; ++group_id) {
+            ItemId number_of_items = number_of_items_distribution(generator);
+            for (ItemId item_pos = 0; item_pos < number_of_items; ++item_pos) {
+                Weight weight = weight_distribution(generator);
+                weight_sum += weight;
+                instance_builder.add_item(
+                        group_id,
+                        (std::max)((Profit)1, weight + noise_distribution(generator)),
+                        weight);
+            }
+        }
+        std::uniform_int_distribution<Weight> capacity_distribution(0, weight_sum / 4);
+        instance_builder.set_capacity(capacity_distribution(generator));
+        Instance instance = instance_builder.build();
+        Output dp_output = dynamic_programming_bellman_array(instance);
+
+        DynamicProgrammingPrimalDualParameters parameters;
+        parameters.verbosity_level = 0;
+        parameters.maximum_number_of_states = 4;
+        auto output = dynamic_programming_primal_dual(instance, parameters);
+        if (output.maximum_number_of_states_reached) {
+            number_of_reached++;
+            EXPECT_TRUE(output.solution.feasible());
+            EXPECT_EQ(output.value, output.solution.profit());
+            EXPECT_LE(output.value, dp_output.value);
+            EXPECT_GE(output.bound, dp_output.value);
+        } else {
+            check_output(instance, output, dp_output.value);
+        }
+
+        // A maximum number of states which isn't reached doesn't change the
+        // result.
+        parameters.maximum_number_of_states = 1 << 20;
+        auto output_large = dynamic_programming_primal_dual(instance, parameters);
+        EXPECT_FALSE(output_large.maximum_number_of_states_reached);
+        check_output(instance, output_large, dp_output.value);
+    }
+    EXPECT_GT(number_of_reached, 0);
+}

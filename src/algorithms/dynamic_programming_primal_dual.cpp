@@ -128,7 +128,7 @@ public:
 
     DynamicProgrammingPrimalDual(
             const Instance& instance,
-            const Parameters& parameters,
+            const DynamicProgrammingPrimalDualParameters& parameters,
             DynamicProgrammingPrimalDualOutput& output,
             AlgorithmFormatter& algorithm_formatter):
         instance_(instance),
@@ -209,7 +209,7 @@ private:
     const Instance& instance_;
 
     /** Parameters. */
-    const Parameters& parameters_;
+    const DynamicProgrammingPrimalDualParameters& parameters_;
 
     /** Output. */
     DynamicProgrammingPrimalDualOutput& output_;
@@ -781,7 +781,13 @@ void DynamicProgrammingPrimalDual::run()
         reduce_states();
         if (states_.empty())
             break;
-        if (parameters_.timer.needs_to_end()) {
+        bool maximum_number_of_states_reached
+            = parameters_.maximum_number_of_states >= 0
+            && (StateId)states_.size() > parameters_.maximum_number_of_states;
+        if (maximum_number_of_states_reached)
+            output_.maximum_number_of_states_reached = true;
+        if (parameters_.timer.needs_to_end()
+                || maximum_number_of_states_reached) {
             Profit bound = upper_bound();
             if (best_node_id_ != -1)
                 algorithm_formatter_.update_solution(build_solution(best_node_id_), "");
@@ -823,7 +829,7 @@ void DynamicProgrammingPrimalDual::run()
 
 const DynamicProgrammingPrimalDualOutput multiplechoiceknapsacksolver::dynamic_programming_primal_dual(
         const Instance& instance,
-        const Parameters& parameters)
+        const DynamicProgrammingPrimalDualParameters& parameters)
 {
     DynamicProgrammingPrimalDualOutput output(instance);
     AlgorithmFormatter algorithm_formatter(parameters, output);
