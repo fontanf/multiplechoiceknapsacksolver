@@ -5,6 +5,38 @@
 namespace multiplechoiceknapsacksolver
 {
 
+struct DynamicProgrammingPrimalDualParameters: Parameters
+{
+    /**
+     * Maximum number of states; if the number of states, after adding a
+     * group to the core and removing the states which can't lead to a better
+     * solution, exceeds it, the algorithm stops, as when the time limit is
+     * reached: its solution and its bound aren't necessarily optimal. -1 for
+     * no limit.
+     */
+    StateId maximum_number_of_states = -1;
+
+
+    virtual int format_width() const override { return 37; }
+
+    virtual void format(std::ostream& os) const override
+    {
+        Parameters::format(os);
+        int width = format_width();
+        os
+            << std::setw(width) << std::left << "Maximum number of states: " << maximum_number_of_states << std::endl
+            ;
+    }
+
+    virtual nlohmann::json to_json() const override
+    {
+        nlohmann::json json = Parameters::to_json();
+        json.merge_patch({
+                {"MaximumNumberOfStates", maximum_number_of_states}});
+        return json;
+    }
+};
+
 struct DynamicProgrammingPrimalDualOutput: Output
 {
     DynamicProgrammingPrimalDualOutput(const Instance& instance):
@@ -17,13 +49,17 @@ struct DynamicProgrammingPrimalDualOutput: Output
     /** Largest number of states. */
     StateId maximum_number_of_states = 0;
 
+    /** 'true' iff the algorithm stopped because of the maximum number of states. */
+    bool maximum_number_of_states_reached = false;
+
 
     virtual nlohmann::json to_json() const override
     {
         nlohmann::json json = Output::to_json();
         json.merge_patch({
                 {"NumberOfCoreGroups", number_of_core_groups},
-                {"MaximumNumberOfStates", maximum_number_of_states}});
+                {"MaximumNumberOfStates", maximum_number_of_states},
+                {"MaximumNumberOfStatesReached", maximum_number_of_states_reached}});
         return json;
     }
 
@@ -34,6 +70,7 @@ struct DynamicProgrammingPrimalDualOutput: Output
         os
             << std::setw(width) << std::left << "Number of core groups: " << number_of_core_groups << std::endl
             << std::setw(width) << std::left << "Max number of states: " << maximum_number_of_states << std::endl
+            << std::setw(width) << std::left << "Max. states reached: " << maximum_number_of_states_reached << std::endl
             ;
     }
 };
@@ -71,7 +108,8 @@ struct DynamicProgrammingPrimalDualOutput: Output
  *   each group.
  *
  * Time: O(n log n + C sum_{g in core} n_g) in the worst case, where the core
- * is usually small.
+ * is usually small. The number of states can be bounded (see
+ * 'DynamicProgrammingPrimalDualParameters::maximum_number_of_states').
  *
  * "A minimal algorithm for the multiple-choice knapsack problem" (Pisinger,
  * 1995)
@@ -79,6 +117,6 @@ struct DynamicProgrammingPrimalDualOutput: Output
  */
 const DynamicProgrammingPrimalDualOutput dynamic_programming_primal_dual(
         const Instance& instance,
-        const Parameters& parameters = {});
+        const DynamicProgrammingPrimalDualParameters& parameters = {});
 
 }
